@@ -1,6 +1,6 @@
 cask "coffee" do
-  version "1.1.0"
-  sha256 "30f255fbd7386d070da779bbe18cb18f5f5700d2c1687f2f18fca9ae6307cbba"
+  version "1.2.0"
+  sha256 "491aaa7bc8a172b992834beb2b416fa026fc95599c2af701d27cad9b0272f426"
 
   url "https://github.com/michaljach/coffee/releases/download/v#{version}/Coffee-#{version}.zip"
   name "Coffee"
