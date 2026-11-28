@@ -1,6 +1,6 @@
 cask "coffee" do
-  version "1.2.0"
-  sha256 "491aaa7bc8a172b992834beb2b416fa026fc95599c2af701d27cad9b0272f426"
+  version "1.3.0"
+  sha256 "053adee73f9423e2a51a99ab12f7b3cb90d731a21e43b0c7d2dd00998fe46e0d"
 
   url "https://github.com/michaljach/coffee/releases/download/v#{version}/Coffee-#{version}.zip"
   name "Coffee"
@@ -11,16 +11,13 @@ cask "coffee" do
 
   app "Coffee.app"
 
-  # Single sudo prompt at install: allow this user to run only `pmset -a disablesleep 0|1`
-  # without a password, so toggling in the menu bar never prompts. Also clear quarantine,
-  # since the app is ad-hoc signed rather than notarized.
+  # Single sudo prompt at install: add a tiny root LaunchDaemon that applies
+  # `pmset -a disablesleep 0|1` when Coffee writes to a user-owned state file, so toggling never
+  # prompts and no sudoers rule is needed. The installer also removes the old 1.2 sudoers rule.
+  # Then clear quarantine, since the app is ad-hoc signed rather than notarized.
   postflight_steps do
-    write_file "coffee.sudoers",
-               "{{user}} ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1",
-               append_newline: true
-    run "/usr/sbin/visudo", args: ["-cqf", "{{staged_path}}/coffee.sudoers"]
-    run "/usr/bin/install",
-        args: ["-m", "0440", "-o", "root", "-g", "wheel", "{{staged_path}}/coffee.sudoers", "/etc/sudoers.d/coffee"],
+    run "/bin/zsh",
+        args: ["{{appdir}}/Coffee.app/Contents/Resources/install-daemon.sh", "{{user}}"],
         sudo: true
     run "/usr/bin/xattr",
         args:         ["-dr", "com.apple.quarantine", "{{appdir}}/Coffee.app"],
@@ -29,13 +26,18 @@ cask "coffee" do
         print_stderr: false
   end
 
-  uninstall quit:   "com.michaljach.coffee",
-            # Re-enable sleep via the passwordless sudoers rule. Not `sudo: true`: Homebrew runs
-            # `sudo -E`, which the NOPASSWD rule (no SETENV) refuses for this exact command.
-            script: {
-              executable:   "/usr/bin/sudo",
-              args:         ["-n", "/usr/bin/pmset", "-a", "disablesleep", "0"],
+  uninstall launchctl: "com.michaljach.coffee.daemon",
+            quit:      "com.michaljach.coffee",
+            script:    {
+              executable:   "/usr/bin/pmset",
+              args:         ["-a", "disablesleep", "0"],
+              sudo:         true,
               must_succeed: false,
             },
-            delete: "/etc/sudoers.d/coffee"
+            delete:    [
+              "/etc/sudoers.d/coffee",
+              "/Library/Application Support/Coffee/wanted",
+              "/Library/LaunchDaemons/com.michaljach.coffee.daemon.plist",
+            ],
+            rmdir:     "/Library/Application Support/Coffee"
 end
