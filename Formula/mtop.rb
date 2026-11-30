@@ -1,8 +1,8 @@
 class Mtop < Formula
   desc "Compact terminal dashboard for system, throughput, GPU and Docker"
   homepage "https://github.com/michaljach/mtop"
-  url "https://github.com/michaljach/mtop/archive/refs/tags/v0.1.1.tar.gz"
-  sha256 "0a57f902418259ec12fa6def4408431248457a849a19b0f1cf1ff7c4802f3332"
+  url "https://github.com/michaljach/mtop/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "b1ea94a063a2ec746348afaf46764907fad7fbeb19e9b3c5ae2791fee31ec51d"
   license "MIT"
   head "https://github.com/michaljach/mtop.git", branch: "main"
 
